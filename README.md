@@ -17,6 +17,7 @@ git push -u origin main
 بعدين: **Settings → Pages → Deploy from a branch → main / root**.
 اللينك هيبقى: `https://USERNAME.github.io/REPO/`
 
+> ⚠️ الصور دي صور عيلة وفيها أطفال. لو الريبو أو صفحة Pages عامة، أي حد معاه اللينك يقدر يشوفها. خد موافقة العيلة الأول.
 
 ## التعديل
 كل الرسائل والأسماء والألوان في `config.js`. الوشوش في فولدر `assets/`.
