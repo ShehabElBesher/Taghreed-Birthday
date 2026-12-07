@@ -46,7 +46,16 @@ function song() {   // Happy Birthday (ملكية عامة)
   let at = 0;
   m.split(' ').forEach(x => { const d = parseFloat(x.slice(1)) * .46; tone(n[x[0]], d * 1.1, 'triangle', .17, at); tone(n[x[0]] / 2, d, 'sine', .07, at); at += d; });
 }
-$('mute').onclick = () => { muted = !muted; $('mute').textContent = muted ? '🔇' : '🔊'; if (ac) muted ? ac.suspend() : ac.resume(); };
+$('mute').onclick = () => { muted = !muted; $('mute').textContent = muted ? '🔇' : '🔊'; if (ac) muted ? ac.suspend() : ac.resume(); bgm.muted = muted; };
+
+/* ---------- أغنية الخلفية (song.mp3) ---------- */
+const bgm = $('bgm');
+function playBgm(restart) {
+  if (restart) bgm.currentTime = 0;
+  bgm.volume = .55; bgm.muted = muted;
+  bgm.play().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) bgm.pause(); else if (state !== 'start' && !mic) playBgm(); });
 
 /* ---------- رسم ---------- */
 function rr(x, y, w, h, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); ctx.fill(); }
@@ -293,7 +302,8 @@ function finish() {
   outAt = t; blowing = false; stopMic();
   $('cardTitle').textContent = 'بنحبك يا ' + CONFIG.birthdayName;
   $('cardText').textContent = CONFIG.finalMessage;
-  show('done'); burst(VW / 2, VH * .4, 160); song();
+  show('done'); burst(VW / 2, VH * .4, 160); playBgm();
+  if (bgm.error) song();
 }
 async function startMic() {
   try {
@@ -301,7 +311,7 @@ async function startMic() {
     const stream = await navigator.mediaDevices.getUserMedia({audio: true});
     if (state !== 'party') return stream.getTracks().forEach(x => x.stop());
     const an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(stream).connect(an);
-    mic = {stream, an, buf: new Float32Array(an.fftSize)};
+    mic = {stream, an, buf: new Float32Array(an.fftSize)}; bgm.pause();
     $('mic').textContent = 'المايك شغال… انفخي!';
   } catch { $('mic').textContent = 'المايك مش متاح، استخدمي الزرار'; }
 }
@@ -329,8 +339,8 @@ addEventListener('keyup', e => { if (e.key.startsWith('Arrow')) walking = false;
 addEventListener('blur', () => walking = blowing = false);
 addEventListener('contextmenu', e => e.preventDefault());
 $('mic').onclick = startMic;
-$('go').onclick = () => { audio(); chime(); reset(); show('walk'); };
-$("again").onclick = () => { if (ac) { ac.close(); ac = null; } audio(); if (muted) ac.suspend(); reset(); show('walk'); };
+$('go').onclick = () => { playBgm(true); audio(); chime(); reset(); show('walk'); };
+$("again").onclick = () => { playBgm(true); if (ac) { ac.close(); ac = null; } audio(); if (muted) ac.suspend(); reset(); show('walk'); };
 $('save').onclick = () => {
   try { cv.toBlob(async b => {
     const file = new File([b], 'birthday.png', {type: 'image/png'});
